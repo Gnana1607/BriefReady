@@ -29,7 +29,14 @@ st.markdown("""
 .hero-note span:last-child{font-size:12px;color:#64708A}
 .section-eyebrow{margin-bottom:6px;color:#315CF5}
 .sidebar-kicker{margin:0 0 8px;color:#64708A}
-@media(max-width:800px){.hero-note{margin-top:12px}.brand-lockup{margin-bottom:.6rem}}
+/* Clear, compact workspace navigation */
+.stTabs [data-baseweb="tab-list"]{gap:8px;border-bottom:1px solid #E5E9F2;padding:0 2px;overflow-x:auto;scrollbar-width:thin}
+.stTabs [data-baseweb="tab"]{height:46px;padding:0 14px;border-radius:10px 10px 0 0;background:transparent;color:#526078;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+.stTabs [data-baseweb="tab"]:hover{color:#315CF5;background:#F4F6FF}
+.stTabs [aria-selected="true"]{color:#315CF5!important;background:#F2F5FF!important;border-bottom:3px solid #315CF5!important}
+.stTabs [data-baseweb="tab-highlight"]{background:#315CF5;height:3px}
+.stTabs [data-baseweb="tab-border"]{background:#E5E9F2}
+@media(max-width:800px){.hero-note{margin-top:12px}.brand-lockup{margin-bottom:.6rem}.stTabs [data-baseweb="tab"]{padding:0 10px;font-size:13px}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -156,11 +163,11 @@ if result:
     if not analysis_is_current:
         st.warning("The request text has changed since the last analysis. Re-analyse it before saving or exporting so source evidence cannot become mismatched.")
     tab_requirements, tab_evidence, tab_questions, tab_deliverables, tab_brief, tab_readiness, tab_support, tab_scopeguard, tab_export = st.tabs([
-        "01  Requirements", "02  Evidence", "03  Clarifications", "04  Deliverables",
-        "05  Project brief", "06  Readiness", "07  Analysis support", "08  ScopeGuard", "09  Save & export"
+        "1  Requirements", "2  Evidence", "3  Clarifications", "4  Deliverables",
+        "5  Project brief", "6  Readiness", "7  Analysis support", "8  ScopeGuard", "9  Save & export"
     ])
     with tab_requirements:
-        st.subheader("2 · Candidate requirements and human decisions")
+        st.subheader("1 · Candidate requirements and human decisions")
         st.caption("Explicitly stated means the wording appears in the request. It does not mean the client has approved it or that it is sufficiently specified.")
         req_init=st.session_state.get("requirements_data") or candidate_rows(result)
         req_df=pd.DataFrame(req_init).reindex(columns=REQ_COLUMNS).fillna("")
@@ -178,12 +185,12 @@ if result:
             a=evidence_audit(str(r.get("Requirement wording (editable)","")),str(r.get("Evidence quote (editable)","")),source)
             audits.append({"ID":r.get("ID",""),"Exact quote exists":a["quote_exists_exactly"],"Term coverage":a["requirement_term_coverage"],"Audit status":a["audit_status"],"Overlapping terms":", ".join(a["overlapping_terms"]),"Explanation":a["explanation"]})
     with tab_evidence:
-        st.subheader("3 · Evidence audit")
+        st.subheader("2 · Evidence audit")
         st.dataframe(pd.DataFrame(audits),hide_index=True,use_container_width=True)
         st.caption("This is an exact-quote and lexical-overlap audit. It does not establish semantic entailment, factual truth or client intent.")
 
     with tab_questions:
-        st.subheader("4 · Client clarification")
+        st.subheader("3 · Client clarification")
         q_init=st.session_state.get("questions_data") or question_rows(result)
         q_df=pd.DataFrame(q_init).reindex(columns=Q_COLUMNS).fillna("")
         if not q_df.empty: q_df["Include"]=q_df["Include"].astype(bool)
@@ -198,7 +205,7 @@ if result:
         st.caption("Client answers are evidence to review; they do not automatically approve requirements.")
 
     with tab_deliverables:
-        st.subheader("5 · Deliverables checklist")
+        st.subheader("4 · Deliverables checklist")
         deliverable_init=st.session_state.get("deliverables_data")
         if deliverable_init is None:
             deliverable_init=[{"Include":True,"Deliverable":d,"Reviewer notes":""} for d in derive_deliverables(source,result.get("domain",st.session_state["domain_input"]))]
@@ -210,7 +217,7 @@ if result:
         deliverables=[str(d.get("Deliverable","")).strip() for d in deliverable_records if d.get("Include",True) and str(d.get("Deliverable","")).strip()]
 
     with tab_brief:
-        st.subheader("6 · Consolidated editable project brief")
+        st.subheader("5 · Consolidated editable project brief")
         draft=render_brief(st.session_state["title_input"],result.get("domain",st.session_state["domain_input"]),st.session_state["users_input"],source,req_records,selected,deliverables)
         if not st.session_state.get("brief_text"): st.session_state["brief_text"]=draft
         if st.button("Regenerate brief from current review",help="Rebuilds the draft using the latest requirement decisions, client answers and deliverables. Your manual edits to the brief will be replaced."):
@@ -221,7 +228,7 @@ if result:
         with st.expander("Preview brief"): st.code(brief_text,language="text")
 
     with tab_readiness:
-        st.subheader("7 · Project definition and readiness checklist")
+        st.subheader("6 · Project definition and readiness checklist")
         c1,c2=st.columns(2)
         with c1: summary=st.text_area("Project summary",key="summary_editor",value=st.session_state["summary_text"] or f"Project in the {result.get('domain','other')} domain.")
         with c2: scope=st.text_area("In scope / out of scope",key="scope_editor",value=st.session_state["scope_text"])
@@ -239,7 +246,7 @@ if result:
         st.caption(readiness["interpretation"])
 
     with tab_support:
-        st.subheader("8 · Analysis support")
+        st.subheader("7 · Analysis support")
         col1,col2=st.columns(2)
         with col1:
             st.markdown("**Potential dependencies**")
@@ -255,7 +262,7 @@ if result:
                 st.json(st.session_state["llm_result"])
 
     with tab_scopeguard:
-        st.subheader("9 · ScopeGuard — compare new requests with agreed scope")
+        st.subheader("8 · ScopeGuard — compare new requests with agreed scope")
         st.markdown("Use this after the client and freelancer have reviewed and approved the initial scope. ScopeGuard compares a later message with that saved baseline and proposes items for human review.")
         st.warning("ScopeGuard uses transparent lexical similarity and keyword cues. It does not understand intent reliably, calculate price or schedule impact, or make client decisions. Review every result.")
         baseline=st.session_state.get("scope_guard", {}) or {}
@@ -316,7 +323,7 @@ if result:
 
     with tab_export:
         workspace["scope_guard"]=st.session_state.get("scope_guard", {}) or {}
-        st.subheader("10 · Save and export")
+        st.subheader("9 · Save and export")
         st.caption("Save stores the complete current workspace: source, analysis, edits, evidence, reviewer decisions, client answers, brief, scope, acceptance criteria and derived review records.")
         if st.button("Save complete workspace",type="primary",use_container_width=True,disabled=not analysis_is_current):
             try:
