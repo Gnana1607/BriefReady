@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: briefready-demo
+    runtime: docker
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: BRIEFREADY_DB_PATH
+        value: /var/data/briefready.db
+    disk:
+      name: briefready-data
+      mountPath: /var/data
+      sizeGB: 1
