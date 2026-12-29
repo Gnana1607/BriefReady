@@ -332,7 +332,15 @@ if result:
                 row["Linked requirement IDs"] = suggested_link_by_topic.get(str(row.get("Topic", "")), "")
         migrated, _ = ensure_question_ids(migrated)
         q_df=pd.DataFrame(migrated).reindex(columns=Q_COLUMNS).fillna("")
-        if not q_df.empty: q_df["Include"]=q_df["Include"].astype(bool)
+        if not q_df.empty:
+            # Normalize missing/legacy values before configuring this column as a checkbox.
+            include_values = q_df["Include"].map(
+                lambda value: False if pd.isna(value) else (
+                    value.strip().lower() in {"true", "1", "1.0", "yes", "y", "on"}
+                    if isinstance(value, str) else bool(value)
+                )
+            )
+            q_df["Include"] = pd.Series(include_values.tolist(), index=q_df.index, dtype="bool")
         qedited=st.data_editor(q_df,key="questions_editor",hide_index=True,use_container_width=True,num_rows="dynamic",
            column_config={
              "ID":st.column_config.TextColumn(disabled=True),
