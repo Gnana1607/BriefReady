@@ -331,25 +331,58 @@ if result:
             if not str(row.get("Linked requirement IDs", "")).strip():
                 row["Linked requirement IDs"] = suggested_link_by_topic.get(str(row.get("Topic", "")), "")
         migrated, _ = ensure_question_ids(migrated)
-        q_df=pd.DataFrame(migrated).reindex(columns=Q_COLUMNS).fillna("")
-        if not q_df.empty:
-            # Use explicit text values for Include. This avoids Streamlit's CheckboxColumn
-            # dtype inference failure on legacy/mixed persisted rows.
-            q_df["Include"] = q_df["Include"].map(
-                lambda value: "Yes" if (
-                    value.strip().lower() in {"true", "1", "1.0", "yes", "y", "on"}
-                    if isinstance(value, str) else (False if pd.isna(value) else bool(value))
-                ) else "No"
-            ).astype("string")
-        qedited=st.data_editor(q_df,key="questions_editor_v4",hide_index=True,use_container_width=True,num_rows="dynamic",
-           column_config={
-             "ID":st.column_config.TextColumn(disabled=True),
-             "Include":st.column_config.SelectboxColumn(options=["Yes", "No"], required=True),
-             "Linked requirement IDs":st.column_config.TextColumn(help="Enter requirement IDs separated by commas, e.g. R1, R3."),
-             "Clarification status":st.column_config.SelectboxColumn(options=["Open","Awaiting client","Answered","Needs follow-up","Resolved","Rejected"],required=True),
-             "Client answer":st.column_config.TextColumn(width="large",help="Latest recorded response. Use the response recorder below to preserve each round."),
-             "Reviewer decision":st.column_config.SelectboxColumn(options=["Pending","Accepted","Needs follow-up","Rejected"],required=True),
-             "Reviewer notes":st.column_config.TextColumn(width="large")})
+        q_df = pd.DataFrame(migrated).reindex(columns=Q_COLUMNS)
+
+        # Normalize editor columns so legacy numeric/null values are editable as text.
+        text_columns = [
+            "ID", "Topic", "Question", "Linked requirement IDs",
+            "Clarification status", "Client answer", "Reviewer decision", "Reviewer notes",
+        ]
+        for col in text_columns:
+            if col in q_df.columns:
+                q_df[col] = q_df[col].fillna("").astype(str)
+
+        valid_statuses = [
+            "Open", "Awaiting client", "Answered", "Needs follow-up", "Resolved", "Rejected"
+        ]
+        valid_decisions = ["Pending", "Accepted", "Needs follow-up", "Rejected"]
+        q_df["Clarification status"] = q_df["Clarification status"].apply(
+            lambda value: value if value in valid_statuses else "Open"
+        )
+        q_df["Reviewer decision"] = q_df["Reviewer decision"].apply(
+            lambda value: value if value in valid_decisions else "Pending"
+        )
+
+        # Use explicit Yes/No strings instead of a checkbox to avoid legacy dtype conflicts.
+        q_df["Include"] = q_df["Include"].apply(
+            lambda value: "Yes" if str(value).strip().lower() in {"true", "1", "1.0", "yes", "y", "on"} else "No"
+        ).astype(str)
+
+        qedited = st.data_editor(
+            q_df,
+            key="questions_editor_v4",
+            hide_index=True,
+            use_container_width=True,
+            num_rows="dynamic",
+            column_config={
+                "ID": st.column_config.TextColumn(disabled=True),
+                "Include": st.column_config.SelectboxColumn(options=["Yes", "No"], required=True),
+                "Linked requirement IDs": st.column_config.TextColumn(
+                    help="Enter requirement IDs separated by commas, e.g. R1, R3."
+                ),
+                "Clarification status": st.column_config.SelectboxColumn(
+                    options=valid_statuses, required=True
+                ),
+                "Client answer": st.column_config.TextColumn(
+                    width="large",
+                    help="Latest recorded response. Use the response recorder below to preserve each round."
+                ),
+                "Reviewer decision": st.column_config.SelectboxColumn(
+                    options=valid_decisions, required=True
+                ),
+                "Reviewer notes": st.column_config.TextColumn(width="large"),
+            },
+        )
         q_records, question_ids_changed = ensure_question_ids(qedited.to_dict("records"))
         if question_ids_changed:
             st.session_state["questions_data"] = q_records
