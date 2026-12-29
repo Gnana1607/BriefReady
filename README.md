@@ -1,78 +1,112 @@
-# BriefReady — v11.1 ScopeGuard hardening
+# BriefReady v11.8.1 — final Round 3 candidate: evidence review, client clarification portal and persistent workspaces
 
-BriefReady converts informal client requests into evidence-linked, human-reviewed project briefs. ScopeGuard adds a reviewable comparison of later client messages against an approved scope baseline. It is a lexical triage aid; all decisions require human validation.
+**Positioning:** The evidence-to-agreement workspace for freelance software projects.
 
-See `RELEASE_NOTES_v11.md` and `ACCEPTANCE_TESTS.md` for the v11.1 changes and validation checklist.
+BriefReady turns an informal client request into reviewable requirements, preserves the exact source evidence, surfaces unresolved decisions, records client clarifications, and compares later requests with an approved scope baseline.
 
-# BriefReady v11 — Evidence-Grounded Project Scoping + ScopeGuard
+This is a hackathon prototype. It is not a legal contract service, a production multi-tenant SaaS, or an autonomous requirements authority.
 
-BriefReady helps freelancers and small teams turn informal client requests into evidence-linked, human-reviewed project scopes. **ScopeGuard** extends the workflow by comparing later client messages against an explicitly approved scope baseline and recording human decisions about proposed changes.
+## Round 3 improvements
 
-## Run locally (Windows PowerShell)
+### 1. Evidence support review
 
-Python 3.11 is recommended. From this project directory:
+- Requirement wording is separated from the original client evidence quote. A separate requirement type identifies objectives, functional requirements, non-functional requirements and constraints.
+- Compound client statements are decomposed into smaller, reviewable requirement candidates where supported by explicit parsing rules.
+- The lexical audit checks whether the source quote exists and whether key terms overlap. It explicitly does **not** claim semantic entailment.
+- Each requirement has a separate human evidence-support decision: `Directly supported`, `Partially supported`, `Inferred`, `Unsupported`, `Contradicted`, or `Pending human review`.
+- Review notes and accepted clarification evidence are retained separately from the original request.
+- Optional automated semantic review can be configured through an OpenAI-compatible provider. It is off unless a provider is configured. Manual evidence review works without an external API.
 
-```powershell
-& "C:\Python\python.exe" -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app.py
+### 2. Multi-turn clarification lifecycle
+
+- Initial clarification prompts are filtered against the selected domain and actual request cues.
+- Questions are linked to relevant requirement IDs where the rule set can make a defensible link.
+- Clients can answer open questions through a project-scoped, seven-day invitation link. The link exposes only open questions, stores only a hash of its random token, and is revoked when a replacement link is generated.
+- Client submissions are stored separately and must be reviewed by the project owner before they are integrated into the requirement history.
+- Client answers are stored as timestamped rounds with reviewer decisions.
+- An accepted answer is attached to linked requirements as separate clarification evidence, marks them `Clarified by client`, and resets both the evidence-support decision and requirement approval to pending so the revised evidence set must be reviewed again.
+- Rule-based follow-up suggestions can be added to the clarification queue after review. Suggestions are never sent automatically.
+- Rejected or still-pending answers do not trigger follow-up suggestions.
+
+### 3. Persistent public demo workspace
+
+- No account, login, signup, OTP, or Terms & Conditions step is required to evaluate the application.
+- All visitors share the public demo workspace (owner ID `0`); projects and submitted client responses are visible to anyone who can access the public app.
+- SQLite is used for local persistence. PostgreSQL can be configured through `DATABASE_URL`; hosted database availability and persistence must be verified in the deployed environment.
+- Use synthetic demonstration data only. Do not enter passwords, payment details, personal information, or confidential client information.
+
+## Additional quality controls
+
+- Dependency and conflict checks use phrase-boundary matching and preserve requirement IDs.
+- A dependency is not flagged as missing when its prerequisite is already present in the same requirement.
+- The readiness panel is an eight-dimension definition-completion checklist, not a prediction of project success. Non-applicable sections are excluded from the score.
+- Excel and JSON exports preserve evidence review decisions, review flags, clarification history, linked requirements, and workspace data.
+- ScopeGuard baselines retain the source quote, human evidence-support decision, reviewer rationale and accepted clarification evidence for each approved item.
+- The app warns when approved scope items are not marked `Directly supported`; the baseline retains the actual review state rather than hiding it.
+
+## Run on Windows CMD
+
+The Python executable path below matches the environment verified during this project handoff. If it changes on another machine, verify the actual path before running commands.
+
+```cmd
+C:\Python\python.exe --version
+C:\Python\python.exe -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Replace `C:\Python\python.exe` with your installed Python executable if different. Open the local URL printed by Streamlit, normally `http://localhost:8501`.
+No account setup is required. The default database is stored outside the project folder in `%LOCALAPPDATA%\BriefReady\briefready.db` on Windows (or `~/.local/share/BriefReady/briefready.db` on Linux/macOS). This avoids placing the live SQLite database inside a OneDrive-synced project folder. To override it, set `BRIEFREADY_DB_PATH` before starting the app. All visitors share the same demo workspace; use synthetic data only.
 
-## What is implemented
+## Streamlit Community Cloud secrets
 
-1. Paste an original client request and choose a project domain.
-2. Extract editable candidate requirements and preserve source wording.
-3. Classify candidates and flag ambiguity cues for human review.
-4. Audit exact quote presence, lexical overlap and possible negation mismatch.
-5. Generate domain-specific clarification questions; record answers and reviewer decisions.
-6. Edit deliverables, project summary, scope, acceptance criteria, assumptions and consolidated brief.
-7. Review transparent dependency/conflict heuristics and a checklist-completion indicator.
-8. Save/load complete workspace snapshots in SQLite; export Excel and structured JSON.
-9. **ScopeGuard:** create a baseline only from explicitly approved requirements; compare subsequent client messages against that baseline; review possible additions, modifications and removals; record decisions and maintain a versioned change history.
+Add the following to the app's Settings → Secrets panel (replace the database URL and judge credentials with your own values; do not commit this file):
 
-## ScopeGuard workflow
-
-- In the Requirements tab, explicitly mark the requirements that have been agreed as **Approved**.
-- Open ScopeGuard and create a baseline from those approved rows.
-- Paste a later client message or change request and select **Compare with agreed scope**.
-- Inspect each candidate classification, baseline match, similarity signal and potential impact flag.
-- Choose a human decision: Pending, Accept as new scope, Treat as clarification, Reject or Remove from scope. Add reviewer notes where useful.
-- Select **Record reviewed decisions**. The baseline changes only for explicitly accepted additions/modifications or explicitly approved removals. The decision set is appended to the history and the baseline version advances.
-
-ScopeGuard is intentionally conservative. It uses sentence splitting, token overlap, string similarity and transparent keyword cues. These are triage signals, not semantic understanding. It may miss paraphrases, split clauses imperfectly or flag false positives. It does not infer client intent, decide whether a change is contractually in scope, or calculate price/delivery impact. Human review with the client is mandatory. Pending, rejected and clarification-only items do not alter the baseline.
-
-## What the system does not claim
-
-- "Explicitly stated" means the wording appears in the request; it does not mean approved, complete, feasible or correct.
-- Exact quote presence and lexical overlap do not prove semantic entailment.
-- Ambiguity cues, dependency/conflict checks and ScopeGuard comparisons are advisory heuristics.
-- The included TF-IDF ambiguity baseline was developed on formal requirements and user stories, not validated as a production classifier for informal client messages.
-- The readiness percentage is a checklist-completion indicator, not a prediction of project success.
-- ScopeGuard does not prevent scope creep; it helps identify and document potential changes for review.
-- No automatic budget, cost or schedule estimates are produced.
-- Optional external LLM extraction is off by default and requires an OpenAI-compatible endpoint and credentials. The deterministic workflow works without an API key.
-
-## Persistence and deployment boundaries
-
-SQLite is suitable for a single-instance prototype/demo. The app does not provide authentication, role-based access, multi-tenant isolation, managed backups or production privacy controls. Do not use it for confidential client material or describe it as production-ready multi-user software. Streamlit Community Cloud local files may not provide durable persistence across restarts/redeployments. A production deployment should use managed PostgreSQL, authentication/authorisation, encryption, retention/deletion controls, audit logging and backups.
-
-## Tests
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install pytest
-.\.venv\Scripts\python.exe -m pytest -q
+```toml
+DATABASE_URL = "postgresql+psycopg://USER:PASSWORD@HOST/DATABASE?sslmode=require"
 ```
 
-Tests cover request analysis, source evidence checks, workspace construction, SQLite save/load/update/delete, Excel/JSON exports and ScopeGuard baseline/comparison/decision behaviour.
+The application reads `st.secrets` before initializing the database. Explicit process environment variables take precedence. The sidebar displays the active storage backend (`PostgreSQL` or `SQLite`); after redeploying, confirm the intended backend is active. Public visitors share the same workspace, including when PostgreSQL is configured.
 
-## Optional LLM configuration
+## Optional automated semantic review
 
-Set these environment variables where Streamlit runs:
+Manual evidence review is available without a model API. If an OpenAI-compatible provider is deliberately configured, set:
 
 - `BRIEFREADY_LLM_BASE_URL`
 - `BRIEFREADY_LLM_API_KEY`
 - `BRIEFREADY_LLM_MODEL`
 
-No credentials are bundled. Review provider retention, privacy, cost and data-processing terms before sending client requests.
+Do not put API keys in source code, screenshots, exports, or a public repository. No external semantic-review call is made when these variables are absent.
+
+## Tests
+
+Run from the project folder:
+
+```cmd
+.venv\Scripts\python.exe -m pytest -q
+```
+
+The included test suite covers extraction, evidence traceability, clarification history, adaptive follow-ups, dependencies, conflicts, readiness scoring, exports, ScopeGuard, persistence, and owner isolation. A GitHub Actions workflow in `.github/workflows/tests.yml` runs syntax compilation and the test suite on pushes to `main` and pull requests.
+
+## Known limitations
+
+- The no-API evidence path is human-in-the-loop, not an automated natural-language inference model. Lexical matching is never described as semantic proof.
+- Extraction and clarification rules are deterministic heuristics. They require domain-specific validation and will not handle every writing style.
+- Dependency/conflict rules cover a finite set of patterns; absence of a warning is not proof that no dependency or contradiction exists.
+- SQLite is suitable for local demonstration, not concurrent multi-instance hosting. PostgreSQL configuration is provided but must be deployment-tested separately.
+- No independent client signature, payment processing, invoice, email ingestion, delivery-evidence verification, or legally binding agreement workflow is included.
+- Manual browser testing on the target Windows machine remains necessary after installation.
+
+## Research
+
+See [`docs/RESEARCH_AND_VALIDATION.md`](docs/RESEARCH_AND_VALIDATION.md) for the competitor scan, hackathon winner patterns, public user feedback, research literature, product positioning, and evidence limitations.
+
+## v11.8.1 final Round 3 candidate
+
+The v11.8.1 release adds a client-facing clarification portal: project owners save a workspace and generate a short-lived, revocable link; clients answer only open questions; owners review and integrate submissions into the traceable answer history. Client links do not expose the project workspace or reviewer decisions. The v11.7 Export 8 parser and triage fixes are retained. The exact Export 8 request is replayed through analysis, brief generation and JSON/Excel export. Current automated results and outstanding deployment checks are recorded in `TEST_RESULTS.txt` and `FINAL_BUILD_VERIFICATION.txt`.
+
+## Earlier release history
+
+See `RELEASE_NOTES_v11_4.md` for the R1 evidence-matching improvement, `RELEASE_NOTES_v11_5.md` for workflow hardening, `RELEASE_NOTES_v11_6.md` for earlier extraction corrections, and `RELEASE_NOTES_v11_6_1.md` for generated-brief synchronization and clarification consistency fixes. The original lexical score and status are preserved; a separate objective-level contextual heuristic explains the project objective without claiming semantic entailment. The Evidence Audit also surfaces human-review consistency flags, and ScopeGuard retains evidence-review context in its baseline.
+
+Earlier Round 3 extraction and export corrections are documented in `RELEASE_NOTES_v11_3.md`.

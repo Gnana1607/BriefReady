@@ -1,0 +1,28 @@
+BriefReady v11.8.1 — automated verification
+Date: 2026-12-29
+
+Local automated checks:
+- pytest: 85 passed, 1 skipped (the live PostgreSQL integration test is skipped locally because no PostgreSQL server/URL is available)
+- Python syntax compilation: passed for app.py, core modules and all tests
+- Existing Export 8 e-commerce regressions retained and passing
+- New client-portal persistence tests passed: random token hashing, project-scoped open-question exposure, invalid question rejection, replacement-link revocation, expiry, client response persistence and owner integration state
+- New deployment-config tests cover Streamlit Community Cloud secret loading, environment-variable precedence, blank/missing secret handling, and SQLite backend reporting
+- JSON export round-trip and Excel workbook integrity tests remain passing
+- Core-module statement coverage: 89% overall (config 93%, engine 89%, workspace 93%, store 89%, ScopeGuard 87%)
+- Test interpreter: Python 3.13.5
+
+PostgreSQL CI:
+- GitHub Actions now provisions PostgreSQL 16 with a health check and sets BRIEFREADY_TEST_POSTGRES_URL
+- A live PostgreSQL integration test covers account authentication, project owner isolation, project persistence, client invite, client response and integration status
+- This CI workflow has been configured but has NOT yet been executed in the user's GitHub repository
+
+Not completed in this isolated environment:
+- Streamlit browser acceptance on the user's Windows machine; Streamlit could not be installed because package-index network access was unavailable
+- Live PostgreSQL test execution (one test skipped locally)
+- Hosted persistence after restart/redeploy, concurrent-user behaviour or production security testing
+- Independent public demo availability/parity check (verification browser could not open the URL; status remains inconclusive)
+
+Do not describe the hosted deployment as verified until the deployment checks in ACCEPTANCE_TESTS.md pass.
+
+Targeted regression fix (29 Dec 2026): client-response integration now defers workspace hydration until the next Streamlit rerun, before widget creation. Regression tests verify that the review handler no longer mutates domain_input through hydrate() after its widget is instantiated.
+Streamlit runtime/browser acceptance remains unverified in this environment because Streamlit is not installed here.

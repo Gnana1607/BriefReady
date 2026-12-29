@@ -1,0 +1,33 @@
+BriefReady v11.8.1 — final local Round 3 candidate
+Build date: 29 December 2026
+
+Source of truth: v11.7 Export 8 parser/clarification/dependency corrections plus v11.8 client-facing clarification portal and PostgreSQL CI integration coverage.
+
+Verified locally:
+- Targeted fix for the client-response review session-state exception: workspace hydration is deferred until the next rerun, before widgets are instantiated; regression tests cover this ordering.
+- 85 automated tests passed; 1 PostgreSQL integration test skipped because no live PostgreSQL URL/server was available.
+- Python syntax compilation passed for application modules and tests.
+- Client invitation token is generated from a cryptographically secure random source; only SHA-256 digest is stored.
+- Client portal exposes only included unresolved questions for the invited project; it does not return private workspace details or reviewer decisions.
+- Replacement invitation revokes the previous link; expired/revoked links and unknown question IDs are rejected.
+- Client submissions persist separately and are not integrated into requirements until the owner reviews them.
+- Accepted response is added to linked clarification history and separate evidence; affected evidence-support and approval decisions reset to Pending; original source evidence is retained.
+- Workspace is saved before the response is marked integrated.
+- Deleting a project removes its client invitation and response records transactionally.
+- Export 8 extraction, classification, clarification, dependency, deliverable, JSON and Excel regressions remain passing.
+- Core-module statement coverage: 89% overall (config 93%, engine 89%, workspace 93%, store 89%, ScopeGuard 87%).
+- CI workflow provisions PostgreSQL 16 and runs a live PostgreSQL integration test after dependency installation; workflow configuration is present but has not been executed in the user's repository.
+- Streamlit Community Cloud secrets are loaded before database initialization as a defensive fallback; explicit environment variables take precedence. Tests cover secret loading and precedence, and the sidebar displays the active backend without exposing connection details.
+
+Not verified:
+- Full Streamlit runtime/browser acceptance in this environment (Streamlit is not installed here).
+- Streamlit browser acceptance on the target Windows machine.
+- Actual GitHub Actions run, live hosted PostgreSQL integration, concurrent-user behaviour, or restart/redeploy persistence.
+- Independent public demo availability/parity check.
+
+Product claims:
+- Evidence support is human-in-the-loop in default no-API mode. Optional model-assisted semantic assessment is advisory; no automated entailment guarantee is claimed.
+- Client invitation links are bearer links and should be shared only with the intended client.
+- PostgreSQL code and CI integration test are present, but hosted reliability is not certified until deployment tests pass.
+
+Release status: final local submission candidate only. It has not been published, redeployed or submitted. Obtain explicit approval before publishing/submitting.

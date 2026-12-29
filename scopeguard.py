@@ -91,7 +91,10 @@ def create_baseline(requirements: list[dict], project_title: str = "Project") ->
             if any(x["baseline_id"] == baseline_id for x in approved):
                 baseline_id = f"B{len(approved)+1}"
             approved.append({"baseline_id": baseline_id, "requirement": wording,
-                "evidence_quote": str(row.get("Evidence quote (editable)", "")),
+                "evidence_quote": str(row.get("Evidence quote (editable)", row.get("evidence_quote", ""))),
+                "evidence_support_decision": str(row.get("Evidence support decision", row.get("evidence_support_decision", "Pending human review"))),
+                "evidence_review_notes": str(row.get("Evidence review notes", row.get("evidence_review_notes", ""))),
+                "clarification_evidence": str(row.get("Clarification evidence", row.get("clarification_evidence", ""))),
                 "status": "In agreed baseline"})
     if not approved:
         raise ValueError("Approve at least one requirement before creating a scope baseline.")

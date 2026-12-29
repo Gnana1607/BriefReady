@@ -5,9 +5,7 @@ services:
     plan: starter
     healthCheckPath: /
     envVars:
-      - key: BRIEFREADY_DB_PATH
-        value: /var/data/briefready.db
-    disk:
-      name: briefready-data
-      mountPath: /var/data
-      sizeGB: 1
+      - key: DATABASE_URL
+        sync: false
+      - key: BRIEFREADY_REQUIRE_AUTH
+        value: "true"

@@ -1,32 +1,36 @@
-# BriefReady — 3-minute demo script
+# BriefReady — 4-minute Round 3 demo
 
-## Sample request
+## Demo request
 
-> I need an e-commerce website where customers can browse products, add items to a cart, and pay online. The website should have a modern design and work well on mobile devices. Users should be able to create accounts and track their orders. My budget is ₹50,000, and I need the project completed within one month.
+> I want to build an e-commerce website for selling handmade products. Customers should be able to browse products, search by category, add products to a cart, and place orders. Users should be able to register and log in. I also want an admin dashboard where I can add, edit, and delete products and view customer orders. The website should support online payments. I have a budget of ₹50,000 and want the project completed within one month. I want the website to work on both mobile and desktop devices.
 
-## Demonstration sequence
+## Sequence
 
-1. Analyse the request and show source-preserving candidate statements.
-2. Explain that “modern” needs clarification and that explicit source wording is not the same as approval.
-3. Show the evidence audit; demonstrate an invalid quote and explain why lexical overlap is not semantic proof.
-4. Review the e-commerce clarification questions: payment methods, fulfilment, catalogue/stock ownership and order lifecycle.
-5. Enter a synthetic client answer such as “UPI and cards”; show the adaptive follow-up suggestions, if any.
-6. Approve one requirement, add a reviewer note to another and show the review status in the brief.
-7. Edit the deliverables checklist and show the updated brief.
-8. Save the complete workspace, start a new workspace, then load the saved project to demonstrate restoration.
-9. Download the Excel and JSON exports.
+1. Open the public workspace directly; no login or signup is required. All evaluators share this demo workspace, so use synthetic data only. Paste the request.
+2. Analyse it. Show the atomic requirement candidates and exact original evidence quotes side by side.
+3. Show the difference between `Requirement type`, source classification and the human evidence-support decision. For the project objective, show the original lexical result separately from the new objective-level contextual alignment; explain that neither proves semantic entailment.
+4. Mark one candidate `Inferred` or `Unsupported` and explain why. Show the Evidence review flag and point out that lexical overlap is not semantic proof.
+5. Open the clarification queue and show that each question is linked to the requirements it affects. Save the workspace and generate the seven-day client answer link.
+6. Open the link in a separate private browser window. Show that the client sees only open questions, not the private project workspace. Submit a realistic answer.
+7. Return to the same public workspace. Review the submitted answer, accept it, and show that it is added to the answer history and as separate clarification evidence on linked requirements. Show that evidence-support review and requirement approval reset to Pending.
+8. Show a relevant follow-up suggestion and add it to the queue after review. Generate a replacement link if the client needs to answer the new question; the old link is revoked.
+9. Save, refresh and reload the workspace. Complete evidence-support decisions and rationale for requirements being approved.
+10. Create a ScopeGuard baseline, compare one later change request, show the human decision, then export JSON/Excel.
 
 ## Claims to make
 
-- BriefReady structures informal requests into source-linked requirement candidates.
-- It separates explicit wording, uncertainty, constraints, clarification prompts and optional suggestions.
-- It records human review decisions and client clarification answers.
-- It exports a structured brief and review records.
+- BriefReady separates normalized requirement candidates from original source evidence.
+- It supports human semantic evidence review and optional automated review; it does not claim lexical matching proves entailment.
+- Clients can answer open clarification questions through a scoped invitation link. The owner reviews every response before it changes requirement state; accepted answers are preserved as separate evidence and support reviewed multi-turn follow-ups.
+- It surfaces evidence-review consistency flags without auto-approving or overriding human decisions.
+- It saves a shared public demo workspace locally and supports PostgreSQL configuration for hosted persistence.
+- ScopeGuard is an advisory comparison against a human-approved baseline.
 
 ## Claims NOT to make
 
-- Do not claim fully automated requirements engineering or verified stakeholder intent.
-- Do not claim quote matching proves semantic entailment.
-- Do not claim the readiness percentage predicts delivery success.
-- Do not claim the baseline classifier has been validated on informal client messages.
-- Do not claim production-grade multi-user security or a live deployment until independently tested.
+- Do not claim fully automated semantic entailment in no-API mode.
+- Do not claim that the app guarantees complete requirements or eliminates scope creep.
+- Do not claim that no competitor offers evidence-linked requirements or scope-change analysis.
+- Do not claim production-grade hosted security until PostgreSQL deployment and penetration testing are completed.
+- Do not claim client approval if only the freelancer has reviewed the workspace.
+- Do not claim the readiness percentage predicts project success.
