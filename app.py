@@ -340,8 +340,12 @@ if result:
                     if isinstance(value, str) else bool(value)
                 )
             )
-            q_df["Include"] = pd.Series(include_values.tolist(), index=q_df.index, dtype="bool")
-        qedited=st.data_editor(q_df,key="questions_editor_v2",hide_index=True,use_container_width=True,num_rows="dynamic",
+            # Rebuild the column instead of assigning over the legacy column.
+            # This prevents pandas from retaining an old float dtype (e.g. NaN-filled
+            # persisted rows) which Streamlit CheckboxColumn rejects.
+            q_df = q_df.drop(columns=["Include"])
+            q_df.insert(1, "Include", include_values.to_numpy(dtype=bool))
+        qedited=st.data_editor(q_df,key="questions_editor_v3",hide_index=True,use_container_width=True,num_rows="dynamic",
            column_config={
              "ID":st.column_config.TextColumn(disabled=True),
              "Include":st.column_config.CheckboxColumn(),
