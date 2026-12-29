@@ -108,7 +108,7 @@ for k,v in DEFAULTS.items():
 if st.session_state.pop("_reset_requirements_editor", False):
     st.session_state.pop("requirements_editor", None)
 if st.session_state.pop("_reset_questions_editor", False):
-    st.session_state.pop("questions_editor", None)
+    st.session_state.pop("questions_editor_v2", None)
 if st.session_state.pop("_reset_response_fields", False):
     for response_key in ("clarification_response_text", "clarification_response_note", "clarification_response_decision"):
         st.session_state.pop(response_key, None)
@@ -130,7 +130,7 @@ def start_new_callback():
     reset_editor_keys()
 
 def reset_editor_keys():
-    for k in ["requirements_editor", "questions_editor", "deliverables_editor", "brief_editor",
+    for k in ["requirements_editor", "questions_editor_v2", "deliverables_editor", "brief_editor",
               "summary_editor", "scope_editor", "acceptance_editor", "assumptions_editor",
               "semantic_requirement_choice", "scope_change_input", "scopeguard_review_editor",
               "clarification_response_question", "clarification_response_text",
@@ -341,7 +341,7 @@ if result:
                 )
             )
             q_df["Include"] = pd.Series(include_values.tolist(), index=q_df.index, dtype="bool")
-        qedited=st.data_editor(q_df,key="questions_editor",hide_index=True,use_container_width=True,num_rows="dynamic",
+        qedited=st.data_editor(q_df,key="questions_editor_v2",hide_index=True,use_container_width=True,num_rows="dynamic",
            column_config={
              "ID":st.column_config.TextColumn(disabled=True),
              "Include":st.column_config.CheckboxColumn(),
