@@ -108,7 +108,7 @@ for k,v in DEFAULTS.items():
 if st.session_state.pop("_reset_requirements_editor", False):
     st.session_state.pop("requirements_editor", None)
 if st.session_state.pop("_reset_questions_editor", False):
-    st.session_state.pop("questions_editor_v2", None)
+    st.session_state.pop("questions_editor_v4", None)
 if st.session_state.pop("_reset_response_fields", False):
     for response_key in ("clarification_response_text", "clarification_response_note", "clarification_response_decision"):
         st.session_state.pop(response_key, None)
@@ -130,7 +130,7 @@ def start_new_callback():
     reset_editor_keys()
 
 def reset_editor_keys():
-    for k in ["requirements_editor", "questions_editor_v2", "deliverables_editor", "brief_editor",
+    for k in ["requirements_editor", "questions_editor_v4", "deliverables_editor", "brief_editor",
               "summary_editor", "scope_editor", "acceptance_editor", "assumptions_editor",
               "semantic_requirement_choice", "scope_change_input", "scopeguard_review_editor",
               "clarification_response_question", "clarification_response_text",
@@ -333,22 +333,18 @@ if result:
         migrated, _ = ensure_question_ids(migrated)
         q_df=pd.DataFrame(migrated).reindex(columns=Q_COLUMNS).fillna("")
         if not q_df.empty:
-            # Normalize missing/legacy values before configuring this column as a checkbox.
-            include_values = q_df["Include"].map(
-                lambda value: False if pd.isna(value) else (
+            # Use explicit text values for Include. This avoids Streamlit's CheckboxColumn
+            # dtype inference failure on legacy/mixed persisted rows.
+            q_df["Include"] = q_df["Include"].map(
+                lambda value: "Yes" if (
                     value.strip().lower() in {"true", "1", "1.0", "yes", "y", "on"}
-                    if isinstance(value, str) else bool(value)
-                )
-            )
-            # Rebuild the column instead of assigning over the legacy column.
-            # This prevents pandas from retaining an old float dtype (e.g. NaN-filled
-            # persisted rows) which Streamlit CheckboxColumn rejects.
-            q_df = q_df.drop(columns=["Include"])
-            q_df.insert(1, "Include", include_values.to_numpy(dtype=bool))
-        qedited=st.data_editor(q_df,key="questions_editor_v3",hide_index=True,use_container_width=True,num_rows="dynamic",
+                    if isinstance(value, str) else (False if pd.isna(value) else bool(value))
+                ) else "No"
+            ).astype("string")
+        qedited=st.data_editor(q_df,key="questions_editor_v4",hide_index=True,use_container_width=True,num_rows="dynamic",
            column_config={
              "ID":st.column_config.TextColumn(disabled=True),
-             "Include":st.column_config.CheckboxColumn(),
+             "Include":st.column_config.SelectboxColumn(options=["Yes", "No"], required=True),
              "Linked requirement IDs":st.column_config.TextColumn(help="Enter requirement IDs separated by commas, e.g. R1, R3."),
              "Clarification status":st.column_config.SelectboxColumn(options=["Open","Awaiting client","Answered","Needs follow-up","Resolved","Rejected"],required=True),
              "Client answer":st.column_config.TextColumn(width="large",help="Latest recorded response. Use the response recorder below to preserve each round."),
@@ -369,7 +365,7 @@ if result:
         if broken_links:
             details = "; ".join(f"{item['question_id']}: {', '.join(item['missing_requirement_ids'])}" for item in broken_links)
             st.warning(f"Some clarification questions refer to requirement IDs that no longer exist ({details}). Update those links before relying on the clarification history.")
-        selected=[q for q in q_records if q.get("Include",True)]
+        selected=[q for q in q_records if q.get("Include", True) in (True, "Yes", "yes", "YES", 1, "1")]
         answered=sum(str(q.get("Clarification status")) in ("Answered","Resolved") for q in selected)
         open_count=sum(str(q.get("Clarification status")) in ("Open","Awaiting client","Needs follow-up") for q in selected)
         m1,m2,m3=st.columns(3)
